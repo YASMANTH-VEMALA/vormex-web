@@ -7,6 +7,7 @@ import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'ax
 import Cookies from 'js-cookie';
 import { isTimeoutErrorCode } from './errors';
 import { createSingleFlightCoordinator } from './singleFlight';
+import { directUploadTarget } from './directUpload';
 
 const CSRF_COOKIE = 'vx_csrf';
 const AUTH_PRESENT_COOKIE = 'vx_auth_present';
@@ -138,7 +139,7 @@ const apiClient: AxiosInstance = axios.create({
 
 // Request interceptor: attach CSRF token for httpOnly-cookie auth.
 apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
+  async (config: InternalAxiosRequestConfig) => {
     if (typeof window !== 'undefined') {
       if (config.headers) {
         Object.assign(config.headers, getInstallHeaders());
@@ -153,6 +154,17 @@ apiClient.interceptors.request.use(
     // Remove Content-Type for FormData - let browser set it with boundary
     if (config.data instanceof FormData) {
       delete config.headers['Content-Type'];
+    }
+
+    const direct = directUploadTarget(config.method, config.url, config.data);
+    if (direct) {
+      // The response interceptor below unwraps `data`.
+      const { token } = (await apiClient.post('/auth/upload-ticket')) as unknown as { token: string };
+      config.baseURL = direct.baseURL;
+      config.timeout = Math.max(config.timeout ?? 0, direct.timeout);
+      config.withCredentials = false;
+      config.headers.Authorization = `Bearer ${token}`;
+      delete config.headers['X-CSRF-Token'];
     }
 
     return config;
