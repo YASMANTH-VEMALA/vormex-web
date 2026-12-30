@@ -51,8 +51,8 @@ export function usePostAttachments({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 500 * 1024 * 1024) {
-      setError('Video size must be under 500MB');
+    if (file.size > 100 * 1024 * 1024) {
+      setError('Video size must be under 100MB');
       return;
     }
 

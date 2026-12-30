@@ -63,7 +63,23 @@ function ChatInputSession({
   lastReceivedMessage,
   enabledMessageEffects,
 }: ChatInputProps) {
-  const [message, setMessage] = useState('');
+  // An unsent message survives switching chats and reloading this tab.
+  const draftKey = `vormex:chat:draft:${conversationId}`;
+  const [message, setMessage] = useState(() => {
+    try {
+      return sessionStorage.getItem(draftKey) ?? '';
+    } catch {
+      return '';
+    }
+  });
+  useEffect(() => {
+    try {
+      if (message) sessionStorage.setItem(draftKey, message);
+      else sessionStorage.removeItem(draftKey);
+    } catch {
+      // Storage can be blocked; the draft then lasts only while the chat is open.
+    }
+  }, [draftKey, message]);
   const [showEmoji, setShowEmoji] = useState(false);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   const [showAIAssistant, setShowAIAssistant] = useState(false);

@@ -264,7 +264,7 @@ export function CreatePostFields({
             >
               <Video className="w-12 h-12 text-[var(--muted-foreground)]" />
               <span className="text-[var(--muted-foreground)]">Click to add video</span>
-              <span className="text-xs text-[var(--muted-foreground)]">Up to 500MB</span>
+              <span className="text-xs text-[var(--muted-foreground)]">Up to 100MB</span>
             </button>
           )}
         </div>

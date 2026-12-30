@@ -14,7 +14,6 @@ import {
 } from '@/lib/chat/browserCache';
 import { appendMessageToConversationCache } from '@/lib/chat/messageCache';
 import { drainChatOutbox } from '@/lib/chat/outbox';
-import { onForegroundMessage } from '@/lib/firebase';
 import { queryKeys } from '@/lib/queryKeys';
 import { removeUnavailableConversations } from '@/lib/safety/clientCleanup';
 import { initializeSocket, isChatSocketReady } from '@/lib/socket';
@@ -162,8 +161,12 @@ export default function ChatOutboxCoordinator() {
 
   useEffect(() => {
     if (!user?.id) return;
-    return (
-      onForegroundMessage((payload) => {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    let disposed = false;
+    let unsubscribe: (() => void) | undefined;
+    void import('@/lib/firebase').then(({ onForegroundMessage }) => {
+      if (disposed) return;
+      unsubscribe = onForegroundMessage((payload) => {
         const data = payload?.data as Record<string, string> | undefined;
         if (data?.type !== 'new_message' || !data.conversationId || !data.messageId) return;
         const senderId = data.user_id || '';
@@ -201,8 +204,12 @@ export default function ChatOutboxCoordinator() {
           cursor: sessionStorage.getItem(syncCursorKey(user.id)) || '',
           hasMore: false,
         });
-      }) ?? undefined
-    );
+      }) ?? undefined;
+    });
+    return () => {
+      disposed = true;
+      unsubscribe?.();
+    };
   }, [applySyncResponse, user?.id]);
 
   return null;

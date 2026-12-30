@@ -2,7 +2,6 @@
 
 import apiClient from '@/lib/api/client';
 import { getOrCreateInstallId } from '@/lib/device/installId';
-import { onForegroundMessage, requestNotificationToken } from '@/lib/firebase';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MessagePayload } from 'firebase/messaging';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
@@ -53,6 +52,7 @@ export function usePushNotifications(userId: string | undefined) {
     retry: false,
     staleTime: Infinity,
     queryFn: async ({ signal }) => {
+      const { requestNotificationToken } = await import('@/lib/firebase');
       const token = await requestNotificationToken();
       if (!token || signal.aborted) return null;
       await apiClient.post(
@@ -71,12 +71,19 @@ export function usePushNotifications(userId: string | undefined) {
   useEffect(() => {
     if (!enabled) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const unsubscribe = onForegroundMessage((payload) => {
-      setForegroundNotification(payload);
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => setForegroundNotification(null), 5000);
+    let disposed = false;
+    let unsubscribe: (() => void) | undefined;
+    void import('@/lib/firebase').then(({ onForegroundMessage }) => {
+      if (disposed) return;
+      unsubscribe =
+        onForegroundMessage((payload) => {
+          setForegroundNotification(payload);
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => setForegroundNotification(null), 5000);
+        }) ?? undefined;
     });
     return () => {
+      disposed = true;
       unsubscribe?.();
       if (timer) clearTimeout(timer);
     };

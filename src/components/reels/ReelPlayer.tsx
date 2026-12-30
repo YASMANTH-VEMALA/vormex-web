@@ -235,7 +235,7 @@ export function ReelPlayer({
         <img src={thumbnailUrl} alt="" className="absolute inset-0 w-full h-full object-contain" />
       )}
 
-      {!isLoaded && (
+      {!isLoaded && !error && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/50">
           <Loader2 className="w-12 h-12 text-white animate-spin" />
         </div>
@@ -249,6 +249,10 @@ export function ReelPlayer({
         muted={isMuted}
         poster={thumbnailUrl || undefined}
         preload={shouldPreload ? 'auto' : 'none'}
+        onError={() => {
+          // With HLS the player recovers or reports errors itself.
+          if (!hlsRef.current && videoRef.current?.getAttribute('src')) setError(true);
+        }}
       />
 
       <div className="absolute top-0 left-0 right-0 h-1 bg-white/20">
@@ -275,7 +279,9 @@ export function ReelPlayer({
 
       {error && (
         <div className="absolute bottom-20 left-4 right-4 text-center text-white/70 text-sm">
-          Video playback error. Using fallback quality.
+          {isLoaded
+            ? 'Video playback error. Using fallback quality.'
+            : 'This video can’t be played right now.'}
         </div>
       )}
     </div>

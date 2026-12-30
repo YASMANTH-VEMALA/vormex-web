@@ -136,7 +136,7 @@ export default function GroupDetailPage({ params }: GroupDetailPageProps) {
   if (loading) {
     return (
       <ProtectedRoute>
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="mono-theme min-h-screen bg-gray-50 dark:bg-transparent flex items-center justify-center">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
         </div>
       </ProtectedRoute>
@@ -146,7 +146,7 @@ export default function GroupDetailPage({ params }: GroupDetailPageProps) {
   if (error || !group) {
     return (
       <ProtectedRoute>
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="mono-theme min-h-screen bg-gray-50 dark:bg-transparent flex items-center justify-center">
           <div className="text-center">
             <p className="text-red-500 mb-4">{error || 'Group not found'}</p>
             <button
@@ -163,7 +163,7 @@ export default function GroupDetailPage({ params }: GroupDetailPageProps) {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-24">
+      <div className="mono-theme min-h-screen bg-gray-50 dark:bg-transparent pb-24">
         <div className="max-w-5xl mx-auto px-4 py-6">
           {/* Header */}
           <GroupHeader
