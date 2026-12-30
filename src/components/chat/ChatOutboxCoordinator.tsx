@@ -37,6 +37,7 @@ export default function ChatOutboxCoordinator() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const syncRunningRef = useRef(false);
+  const syncAgainRef = useRef(false);
 
   const applySyncResponse = useCallback(
     (response: ChatSyncResponse) => {
@@ -97,18 +98,24 @@ export default function ChatOutboxCoordinator() {
   );
 
   const runDeltaSync = useCallback(async () => {
-    if (!user?.id || syncRunningRef.current) return;
+    if (!user?.id) return;
+    if (syncRunningRef.current) {
+      // A reconnect during a running sync may have newer messages: go round again.
+      syncAgainRef.current = true;
+      return;
+    }
     syncRunningRef.current = true;
     try {
       let cursor = sessionStorage.getItem(syncCursorKey(user.id)) || undefined;
       let hasMore = false;
       do {
+        syncAgainRef.current = false;
         const response = await syncChat(cursor);
         applySyncResponse(response);
         cursor = response.cursor;
         sessionStorage.setItem(syncCursorKey(user.id), response.cursor);
         hasMore = response.hasMore;
-      } while (hasMore);
+      } while (hasMore || syncAgainRef.current);
     } catch (error) {
       console.error('Chat delta sync failed:', error);
     } finally {

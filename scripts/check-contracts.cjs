@@ -52,7 +52,7 @@ for (const file of sourceFiles().filter((file) => !file.endsWith('.css'))) {
       if (endpoint === null) {
         // Generic transports are reviewed here; callers remain statically checked.
         const generic =
-          ['src/lib/api/request.ts', 'src/lib/api/social-proof.ts'].includes(relative(file)) &&
+          ['src/lib/api/request.ts'].includes(relative(file)) &&
           /^(path|buildPathWithQuery\(path, params\))$/.test(argument?.getText(source) ?? '');
         const aiTransport =
           relative(file) === 'src/lib/api/ai-chat.ts' && argument?.getText(source) === 'path';

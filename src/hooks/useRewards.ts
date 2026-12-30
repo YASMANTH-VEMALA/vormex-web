@@ -2,6 +2,8 @@
 
 import { type RewardData } from '@/components/engagement/RewardPopup';
 import { getStreaks, getWeeklyGoals } from '@/lib/api/engagement';
+import { queryKeys } from '@/lib/queryKeys';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 
 /**
@@ -34,6 +36,7 @@ function markRewardShown(id: string) {
 
 export function useRewards(userId?: string) {
   const [rewards, setRewards] = useState<RewardData[]>([]);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!userId) return;
@@ -44,8 +47,12 @@ export function useRewards(userId?: string) {
 
       try {
         const [streakData, goalsData] = await Promise.all([
-          getStreaks().catch(() => null),
-          getWeeklyGoals().catch(() => null),
+          queryClient
+            .fetchQuery({ queryKey: queryKeys.streaks(), queryFn: getStreaks, staleTime: 60_000 })
+            .catch(() => null),
+          queryClient
+            .fetchQuery({ queryKey: ['weekly-goals'], queryFn: getWeeklyGoals, staleTime: 60_000 })
+            .catch(() => null),
         ]);
 
         // Streak milestones (3, 5, 7, 10, 14, 21, 30, 50, 100 days)
@@ -103,7 +110,7 @@ export function useRewards(userId?: string) {
     // Delay the check to not compete with feed loading
     const timer = setTimeout(checkMilestones, 3000);
     return () => clearTimeout(timer);
-  }, [userId]);
+  }, [userId, queryClient]);
 
   const dismissReward = useCallback((id: string) => {
     markRewardShown(id);
