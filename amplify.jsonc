@@ -1,0 +1,12 @@
+{
+  "name": "vormex-web",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "sh scripts/amplify-build.sh",
+    "output_directory": ".amplify"
+  }
+}
