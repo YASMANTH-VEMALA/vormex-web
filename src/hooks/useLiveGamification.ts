@@ -23,7 +23,7 @@ import { QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 export const LIVE_GAMIFICATION_STALE_TIME = 15_000;
-export const LIVE_GAMIFICATION_REFETCH_INTERVAL = 30_000;
+export const LIVE_GAMIFICATION_REFETCH_INTERVAL = 120_000;
 
 function useGamificationEnabled(enabled: boolean = true): boolean {
   const { isAuthenticated, loading } = useAuth();
@@ -43,7 +43,6 @@ export function useLiveStreaks(options?: { enabled?: boolean }) {
     enabled,
     staleTime: LIVE_GAMIFICATION_STALE_TIME,
     refetchInterval: LIVE_GAMIFICATION_REFETCH_INTERVAL,
-    refetchIntervalInBackground: true,
   });
 }
 
@@ -56,7 +55,6 @@ export function useLiveStreakHistory(limit: number = 20, options?: { enabled?: b
     enabled,
     staleTime: LIVE_GAMIFICATION_STALE_TIME,
     refetchInterval: LIVE_GAMIFICATION_REFETCH_INTERVAL,
-    refetchIntervalInBackground: true,
   });
 }
 
@@ -69,7 +67,6 @@ export function useLiveWalletXpBalance(options?: { enabled?: boolean }) {
     enabled,
     staleTime: LIVE_GAMIFICATION_STALE_TIME,
     refetchInterval: LIVE_GAMIFICATION_REFETCH_INTERVAL,
-    refetchIntervalInBackground: true,
   });
 }
 
@@ -84,7 +81,6 @@ export function useLiveGameStats(options?: { enabled?: boolean }) {
     enabled,
     staleTime: LIVE_GAMIFICATION_STALE_TIME,
     refetchInterval: LIVE_GAMIFICATION_REFETCH_INTERVAL,
-    refetchIntervalInBackground: true,
   });
 }
 
@@ -102,7 +98,6 @@ export function useLiveGameLeaderboard(
     enabled,
     staleTime: LIVE_GAMIFICATION_STALE_TIME,
     refetchInterval: 60_000,
-    refetchIntervalInBackground: true,
   });
 }
 
@@ -119,7 +114,6 @@ export function useLiveStreakLeaderboard(
     enabled,
     staleTime: LIVE_GAMIFICATION_STALE_TIME,
     refetchInterval: LIVE_GAMIFICATION_REFETCH_INTERVAL,
-    refetchIntervalInBackground: true,
   });
 }
 

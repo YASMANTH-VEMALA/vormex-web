@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import styles from './leaderboard-cards.module.css';
 
-const POLL_INTERVAL_MS = 30_000; // Refetch every 30 seconds
+const POLL_INTERVAL_MS = 120_000; // Refetch every 2 minutes
 
 const TAB_CONFIG: Array<{
   key: StreakType;

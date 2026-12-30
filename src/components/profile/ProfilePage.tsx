@@ -162,7 +162,7 @@ export function ProfilePage({ userId, openEditModalOnMount }: ProfilePageProps) 
     },
     enabled: Boolean(targetUserId) && !isUnavailable,
     staleTime: 0,
-    refetchInterval: 10_000,
+    refetchInterval: 60_000,
     refetchOnWindowFocus: 'always',
     retry: false,
   });
