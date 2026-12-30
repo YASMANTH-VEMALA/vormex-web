@@ -3,7 +3,7 @@
 import { getSessionSummary, type SessionSummary } from '@/lib/api/engagement';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 
 /**
  * ExitMessage - Clean toast-style session summary
@@ -13,7 +13,12 @@ export default function ExitMessage() {
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
+  const lastFetchedAtRef = useRef(0);
+
   const showExitMessage = useCallback(async () => {
+    // Switching tabs repeatedly should not repeat the request.
+    if (Date.now() - lastFetchedAtRef.current < 5 * 60 * 1000) return;
+    lastFetchedAtRef.current = Date.now();
     try {
       const data = await getSessionSummary();
       setSummary(data);
